@@ -1,0 +1,1 @@
+ALTER TABLE "accounts" ADD CONSTRAINT "accounts_provider_account_id_unique" UNIQUE("provider_account_id");
