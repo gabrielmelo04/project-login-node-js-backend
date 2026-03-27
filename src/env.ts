@@ -14,12 +14,18 @@ const envSchema = z.object({
 
   // CRYPTO_KEY: z.string(),
 
-  // DATABASE_URL: z
-  // 	.string()
-  // 	.url()
-  // 	.refine((val) => val.startsWith("postgres://"), {
-  // 		message: "DATABASE_URL deve começar com postgres://",
-  // 	}),
+  DATABASE_URL: z
+    .string()
+    .url()
+    .refine(
+      (val) => {
+        const protocol = new URL(val).protocol;
+        return protocol === 'postgres:' || protocol === 'postgresql:';
+      },
+      {
+        message: 'DATABASE_URL deve começar com postgres:// ou postgresql://',
+      },
+    ),
 
   // JWT_SECRET: z.string(),
   // JWT_EXPIRES_IN: z.string(),
