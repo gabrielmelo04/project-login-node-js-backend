@@ -35,6 +35,18 @@ function isAccountProviderUniqueConstraint(error: { constraint?: string }) {
 
 export class CreateUserService {
   async execute(data: CreateUserInput): Promise<CreateUserResponse> {
+    // Se for Google, prioriza busca por account com provider_account_id (GoogleID)
+    if (data.provider === 'google') {
+      const accountRepository = new AccountRepository();
+      const googleAccount = await accountRepository.findByProviderAccountIdAndProvider(
+        data.providerAccountId,
+        'google',
+      );
+      if (googleAccount) {
+        // Login normal caso vínculo já exista
+        return makeRight({ userId: googleAccount.user_id });
+      }
+    }
     try {
       const response = await db.transaction(async (tx) => {
         const userRepository = new UserRepository(tx);
