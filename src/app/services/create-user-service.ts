@@ -58,6 +58,11 @@ export class CreateUserService {
           data.provider,
         );
 
+        // Se provider 'google' já está cadastrado pra esse user, apenas retorna sucesso (login)
+        if (alreadyLinkedProvider && data.provider === 'google') {
+          return makeRight({ userId });
+        }
+
         if (alreadyLinkedProvider) {
           return makeLeft(new AccountProviderAlreadyLinkedError(data.provider));
         }
