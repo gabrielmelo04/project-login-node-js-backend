@@ -45,14 +45,7 @@ export const googleAuthRoutes: FastifyPluginAsync = async (app) => {
       if (flow === 'register') {
         if (result.left) {
           // Se já existe Google vinculado, cai aqui
-          console.log('Erro ao registrar usuário Google:', result.left);
-          // Qualquer conflito do Google redireciona para as telas de conflito
-          if (
-            result.left.message ===
-            'A conta com provider "google" já está vinculada para este usuário.'
-          ) {
-            return reply.redirect(env.URL_FRONTEND + '/register-conflict');
-          }
+
           // Outros conflitos, erro padrão
           return reply.status(409).send({ message: result.left.message });
         }
@@ -62,15 +55,15 @@ export const googleAuthRoutes: FastifyPluginAsync = async (app) => {
           path: '/',
           httpOnly: true,
           sameSite: 'strict',
-          secure: env.NODE_ENV === 'production',
+          secure: false,
           maxAge: 60 * 60 * 24 * 7, // 7 dias
         });
-        return reply.redirect(env.URL_FRONTEND + '/dashboard');
+        return reply.redirect(env.URL_FRONTEND + '/auth/callback?provider=google&success=1');
       } else {
         // LOGIN FLOW (default): se deu certo, ou criou e loga
         if (result.left) {
           // Só retorna erro se não for caso esperado
-          console.log('Erro ao fazer login Google:', result.left);
+
           return reply.status(409).send({ message: result.left.message });
         }
         // Login OK, gera token
@@ -79,13 +72,12 @@ export const googleAuthRoutes: FastifyPluginAsync = async (app) => {
           path: '/',
           httpOnly: true,
           sameSite: 'strict',
-          secure: env.NODE_ENV === 'production',
+          secure: false,
           maxAge: 60 * 60 * 24 * 7, // 7 dias
         });
-        return reply.redirect(env.URL_FRONTEND + '/dashboard');
+        return reply.redirect(env.URL_FRONTEND + '/auth/callback?provider=google&success=1');
       }
     } catch (err: any) {
-      console.log(err.response?.data || err.message);
       return reply.status(500).send({
         message: 'Erro ao autenticar com Google',
         details: err?.response?.data || err.message,
