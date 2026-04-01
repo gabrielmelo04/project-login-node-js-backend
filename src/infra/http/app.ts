@@ -67,12 +67,10 @@ app.register(fastifyJwt, {
 });
 
 // Debug: Verificar se o método jwt está disponível após o registro do plugin
-if (env.NODE_ENV === 'dev') {
-  console.log('app.jwt após registro do plugin:', typeof app.jwt);
-}
 
 app.register(fastifyCors, {
-  origin: '*', // Ajuste conforme produção!
+  origin: 'http://localhost:5173', // Origem exata do frontend
+  credentials: true, // Permitir envio de cookies
   methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
 });
 
