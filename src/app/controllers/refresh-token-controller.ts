@@ -80,7 +80,7 @@ export async function refreshTokenController(
     // Atualizar access token no cookie
     reply.setCookie('auth_token', accessToken, {
       httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
+      secure: false,
       sameSite: 'strict',
       path: '/',
       maxAge: 15 * 60 * 1000, // 15 minutos
@@ -89,7 +89,7 @@ export async function refreshTokenController(
     // Atualizar refresh token no cookie
     reply.setCookie('refresh_token', newRefreshToken, {
       httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
+      secure: false,
       sameSite: 'strict',
       path: '/',
       maxAge: 7 * 24 * 60 * 60 * 1000, // 7 dias

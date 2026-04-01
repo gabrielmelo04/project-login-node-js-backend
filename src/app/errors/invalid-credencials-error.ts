@@ -1,5 +1,5 @@
 export class InvalidCredentialsError extends Error {
-  constructor() {
-    super('Credenciais inválidas, tente novamente.');
+  constructor(message = 'Credenciais inválidas, tente novamente.') {
+    super(message);
   }
 }

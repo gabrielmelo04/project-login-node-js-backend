@@ -77,6 +77,13 @@ export class LoginService {
           userAgent: data.userAgent,
         });
 
+        // Verificação: só permite login local se email estiver verificado
+        if (localAccount.provider === 'local' && !localAccount.email_verified) {
+          return makeLeft(
+            new InvalidCredentialsError('É necessário verificar seu e-mail antes de fazer login.'),
+          );
+        }
+
         // Gerar access token
         const accessToken = sign(
           {

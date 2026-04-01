@@ -58,7 +58,7 @@ export async function loginController(
       const error = result.left;
       if (error instanceof InvalidCredentialsError) {
         return reply.status(401).send({
-          message: 'Credenciais inválidas',
+          message: error.message || 'Credenciais inválidas',
         });
       }
     }
@@ -74,7 +74,7 @@ export async function loginController(
     // Armazenar access token no cookie (mais seguro que response body)
     reply.setCookie('auth_token', token, {
       httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
+      secure: false,
       sameSite: 'strict',
       path: '/',
       maxAge: 15 * 60, // 15 minutos em segundos
@@ -83,7 +83,7 @@ export async function loginController(
     // Armazenar refresh token no cookie (válido por 7 dias)
     reply.setCookie('refresh_token', refreshToken, {
       httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
+      secure: false,
       sameSite: 'strict',
       path: '/',
       maxAge: 7 * 24 * 60 * 60, // 7 dias em segundos
