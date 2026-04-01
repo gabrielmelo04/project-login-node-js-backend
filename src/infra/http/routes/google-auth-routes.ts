@@ -61,7 +61,7 @@ export const googleAuthRoutes: FastifyPluginAsync = async (app) => {
         maxAge: 60 * 60 * 24 * 7, // 7 dias (segundos)
       });
       // Redireciona para o frontend sem token na URL
-      return reply.redirect(env.URL_FRONTEND);
+      return reply.redirect(env.URL_FRONTEND + '/dashboard');
     } catch (err: any) {
       console.log(err.response?.data || err.message);
       return reply.status(500).send({
