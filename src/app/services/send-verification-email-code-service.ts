@@ -1,8 +1,8 @@
 import { addHours } from 'date-fns';
 import { env } from '../../env';
+import { generate5DigitCode } from '../../shared/utils/generate-5-digit-code';
 import { AccountRepository } from '../repositories/account-repository';
 import { EmailVerificationRepository } from '../repositories/email-verification-repository';
-import { generate5DigitCode } from '../../shared/utils/generate-5-digit-code';
 
 type SendVerificationEmailCodeInput = {
   email: string;
@@ -48,18 +48,17 @@ export class SendVerificationEmailCodeService {
       expireAt: addHours(new Date(), 1),
     });
 
-    await data.mailer.sendMail({
-      from,
-      to: data.email,
-      subject: 'Ative sua conta',
-      text: `Ola ${data.name}, seu codigo de verificacao e ${code}. Ele expira em 1 hora.`,
-      html: `<div style="font-family: Arial, sans-serif; line-height: 1.5; color: #1f2937;">
-        <h2 style="margin: 0 0 12px;">Ative sua conta</h2>
-        <p>Ola, ${data.name}.</p>
-        <p>Use o codigo abaixo para verificar seu e-mail e ativar a conta:</p>
-        <div style="font-size: 28px; font-weight: 700; letter-spacing: 6px; margin: 16px 0;">${code}</div>
-        <p>Esse codigo expira em <strong>1 hora</strong>.</p>
-      </div>`,
-    });
+    try {
+      await data.mailer.sendMail({
+        from,
+        to: data.email,
+        subject: 'Ative sua conta',
+        text: `Ola ${data.name}, seu codigo de verificacao e ${code}. Ele expira em 1 hora.`,
+        html: `<div style="font-family: Arial, sans-serif; line-height: 1.5; color: #1f2937;">\n        <h2 style="margin: 0 0 12px;">Ative sua conta</h2>\n        <p>Ola, ${data.name}.</p>\n        <p>Use o codigo abaixo para verificar seu e-mail e ativar a conta:</p>\n        <div style="font-size: 28px; font-weight: 700; letter-spacing: 6px; margin: 16px 0;">${code}</div>\n        <p>Esse codigo expira em <strong>1 hora</strong>.</p>\n      </div>`,
+      });
+    } catch (err) {
+      console.error(`[MAIL][SEND-ERROR] Falha ao enviar para: ${data.email}`, err);
+      throw err;
+    }
   }
 }

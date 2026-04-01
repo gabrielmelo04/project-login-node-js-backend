@@ -63,3 +63,25 @@
     ## Modelo Relacional:
 
     ![alt text](image-9.png)
+
+    ## Instalar o Bcrypt:
+    - pnpm i bcrypt
+    - pnpm i @types/bcrypt
+
+    ## Instalar o Cookie:
+    - pnpm i @fastify/cookie
+
+    ## Gerar uma chave forte com bash - 32 bytes
+
+    openssl rand -base64 32
+
+    ## Acessar o Scaler - documentação de API:
+    - instalar o :
+      - pnpm add @fastify/swagger
+      - pnpm add @scalar/fastify-api-reference
+
+    Scalar UI: http://localhost:3333/reference
+    OpenAPI JSON: http://localhost:3333/reference/openapi.json
+
+    ## Instalar o nodemailer para envio de e-mails:
+    - pnpm i nodemailer fastify-nodemailer

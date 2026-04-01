@@ -49,7 +49,7 @@ export async function resetAndSeedDatabase() {
 if (require.main === module) {
   resetAndSeedDatabase().then(() => {
     // eslint-disable-next-line no-console
-    console.log('Banco de dados de teste resetado e populado com dados fake.');
+
     process.exit(0);
   });
 }
