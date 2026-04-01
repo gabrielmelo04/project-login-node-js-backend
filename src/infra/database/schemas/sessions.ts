@@ -14,7 +14,7 @@ export const session = pgTable(
       .references(() => user.id, { onDelete: 'cascade' }),
     token_hash: varchar('token_hash', { length: 100 }).notNull(),
     expire_at: timestamp('expire_at', { withTimezone: true }).notNull(),
-    revoked: boolean('revoked').notNull().default(false),
+    revoked: boolean('revoked').notNull().default(false), // para invalidar sessões sem deletar o registro
     replaced_by_token: varchar('replaced_by_token', { length: 100 }),
     ip_address: varchar('ip_address', { length: 45 }), // IPv6 max length
     user_agent: text('user_agent'),

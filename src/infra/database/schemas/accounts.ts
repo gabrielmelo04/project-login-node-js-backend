@@ -24,7 +24,7 @@ export const account = pgTable(
       .notNull()
       .references(() => user.id, { onDelete: 'cascade' }),
     provider: accountProviderEnum('provider').notNull(),
-    provider_account_id: varchar('provider_account_id', { length: 255 }).unique().notNull(), // google_id ou o email
+    provider_account_id: varchar('provider_account_id', { length: 255 }).notNull(), // google_id ou o email
     password_hash: varchar('password_hash', { length: 255 }), // só para provider local
     email_verified: boolean('email_verified').notNull().default(false),
     created_at: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
@@ -34,7 +34,7 @@ export const account = pgTable(
     accountsProviderProviderAccountIdUnique: uniqueIndex(
       'accounts_provider_provider_account_id_unique',
     ).on(table.provider, table.provider_account_id),
-  }),
+  }), // índices para otimizar consultas por user_id e para garantir unicidade de provider + provider_account_id
 );
 
 export const accountRelations = relations(account, ({ one, many }) => ({

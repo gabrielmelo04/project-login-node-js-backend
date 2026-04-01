@@ -43,6 +43,41 @@
       "when": 1774648233058,
       "tag": "0005_thankful_tempest",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1774654445005,
+      "tag": "0006_slimy_marrow",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1774657147675,
+      "tag": "0007_groovy_blindfold",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1774810508221,
+      "tag": "0008_last_bullseye",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1774823679822,
+      "tag": "0009_puzzling_fixer",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1774891338590,
+      "tag": "0010_watery_virginia_dare",
+      "breakpoints": true
     }
   ]
 }

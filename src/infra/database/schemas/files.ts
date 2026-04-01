@@ -7,14 +7,16 @@ import {
   pgTable,
   text,
   timestamp,
+  uniqueIndex,
   varchar,
 } from 'drizzle-orm/pg-core';
 import { uuidv7 } from 'uuidv7';
+// ...existing code...
 import { user } from './users';
 
 export const providerEnum = pgEnum('file_provider', ['local', 'r2']);
 
-export const file = pgTable(
+export const file: any = pgTable(
   'files',
   {
     id: varchar('id', { length: 40 })
@@ -33,6 +35,7 @@ export const file = pgTable(
   },
 
   (table) => ({
+    userIdUnique: uniqueIndex('files_user_id_unique').on(table.user_id),
     userIdIdx: index('files_user_id_idx').on(table.user_id),
   }),
 );

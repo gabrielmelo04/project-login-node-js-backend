@@ -1,0 +1,1 @@
+CREATE UNIQUE INDEX "files_user_id_unique" ON "files" USING btree ("user_id");

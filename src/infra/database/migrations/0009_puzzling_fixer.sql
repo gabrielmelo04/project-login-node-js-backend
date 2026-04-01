@@ -1,0 +1,2 @@
+ALTER TABLE "users" ADD COLUMN "profile_file_id" varchar(40) DEFAULT null;--> statement-breakpoint
+ALTER TABLE "users" ADD CONSTRAINT "users_profile_file_id_files_id_fk" FOREIGN KEY ("profile_file_id") REFERENCES "public"."files"("id") ON DELETE set null ON UPDATE no action;

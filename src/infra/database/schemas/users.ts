@@ -11,15 +11,21 @@ export const user = pgTable('users', {
     .$defaultFn(() => uuidv7()),
   name: varchar('name', { length: 100 }).notNull(),
   email: varchar('email', { length: 200 }).notNull().unique(),
+  profile_file_id: varchar('profile_file_id', { length: 40 }).references(() => file.id, {
+    onDelete: 'set null',
+  }),
   created_at: timestamp('created_at').notNull().defaultNow(),
   updatedAt: timestamp('updated_at', { withTimezone: true })
-    .defaultNow() // valor inicial
-    .$onUpdate(() => new Date()) // atualiza automaticamente via Drizzle
+    .defaultNow()
+    .$onUpdate(() => new Date())
     .notNull(),
 });
 
 export const usersRelations = relations(user, ({ one, many }) => ({
   accounts: many(account),
-  files: one(file),
   sessions: many(session),
+  profileFile: one(file, {
+    fields: [user.profile_file_id],
+    references: [file.id],
+  }),
 }));
