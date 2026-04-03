@@ -10,6 +10,7 @@ import { InvalidCredentialsError } from '../errors/invalid-credencials-error';
 import { FileRepository } from '../repositories/file-repository';
 import { SessionRepository } from '../repositories/session-repository';
 import { UserRepository } from '../repositories/user-repository';
+import { env } from '../../env';
 
 type LoginInput = {
   email: string;
@@ -92,7 +93,7 @@ export class LoginService {
             email: userFound.email,
             avatar: userFile?.url,
           },
-          { expiresIn: '15m' },
+          { expiresIn: env.JWT_EXPIRES_IN },
         );
 
         // Gerar refresh token (válido por 7 dias)
@@ -102,7 +103,7 @@ export class LoginService {
           iat: Math.floor(Date.now() / 1000),
         };
 
-        const refreshToken = sign(refreshTokenPayload, { expiresIn: '7d' });
+        const refreshToken = sign(refreshTokenPayload, { expiresIn: env.REFRESH_TOKEN_EXPIRES_IN });
         const refreshTokenHash = Buffer.from(refreshToken).toString('base64').substring(0, 100);
 
         // Armazenar hash do refresh token na sessão

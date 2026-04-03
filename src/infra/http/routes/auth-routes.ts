@@ -21,10 +21,8 @@ const loginBodySchema = z.object({
     ),
 });
 
-const refreshTokenBodySchema = z.object({
-  userId: z.string().uuid('User ID inválido'),
-  sessionId: z.string().uuid('Session ID inválido'),
-});
+// Refresh token endpoint: no body required anymore
+// Body schema removed. Endpoint now relies only on the refresh_token cookie.
 
 const verifyEmailCodeBodySchema = z.object({
   email: z.email(),
@@ -89,8 +87,8 @@ export const authRoutes: FastifyPluginAsync = async (app) => {
         tags: ['Auth'],
         summary: 'Renovar sessão com refresh token',
         description:
-          'Valida refresh_token via cookie e renova access/refresh tokens com rotação segura.',
-        body: refreshTokenBodySchema,
+          'Valida refresh_token via cookie e renova access/refresh tokens com rotação segura. Não requer body.',
+        body: undefined,
         response: {
           200: z.object({
             message: z.string(),

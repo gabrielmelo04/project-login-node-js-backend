@@ -1,3 +1,4 @@
+import { env } from '../../env';
 import { db } from '../../infra/database';
 import type { Either } from '../../shared/either';
 import { makeLeft, makeRight } from '../../shared/either';
@@ -9,8 +10,7 @@ import { UserRepository } from '../repositories/user-repository';
 
 type RefreshTokenInput = {
   refreshToken: string;
-  userId: string;
-  sessionId: string;
+  // userId and sessionId are now extracted directly from the token payload
 };
 
 type RefreshTokenSuccess = {
@@ -36,7 +36,11 @@ export class RefreshTokenService {
         const sessionRepository = new SessionRepository(tx);
 
         // Verificar se a sessão existe
-        const sessionRecord = await sessionRepository.findById(data.sessionId);
+        const payload = await verify(data.refreshToken);
+        const userId = payload.sub;
+        const sessionId = payload.tokenId;
+
+        const sessionRecord = await sessionRepository.findById(sessionId);
         if (!sessionRecord) {
           return makeLeft(new InvalidRefreshTokenError('Sessão não encontrada'));
         }
@@ -58,7 +62,7 @@ export class RefreshTokenService {
 
         if (sessionRecord.replaced_by_token !== refreshTokenHash) {
           // Possível token theft - revogar todas as sessões do usuário
-          await sessionRepository.revokeAllUserSessions(data.userId);
+          await sessionRepository.revokeAllUserSessions(userId);
           return makeLeft(
             new InvalidRefreshTokenError('Token inválido - todas as sessões foram revogadas'),
           );
@@ -68,14 +72,14 @@ export class RefreshTokenService {
         try {
           const payload = await verify(data.refreshToken);
 
-          if (payload.sub !== data.userId || payload.tokenId !== data.sessionId) {
-            await sessionRepository.revokeAllUserSessions(data.userId);
+          if (payload.sub !== userId || payload.tokenId !== sessionId) {
+            await sessionRepository.revokeAllUserSessions(userId);
             return makeLeft(
               new InvalidRefreshTokenError('Token inválido - todas as sessões foram revogadas'),
             );
           }
         } catch {
-          await sessionRepository.revokeAllUserSessions(data.userId);
+          await sessionRepository.revokeAllUserSessions(userId);
           return makeLeft(
             new InvalidRefreshTokenError(
               'Token expirado ou inválido - todas as sessões foram revogadas',
@@ -84,7 +88,7 @@ export class RefreshTokenService {
         }
 
         // Buscar dados do usuário
-        const userFound = await userRepository.findUserById(data.userId);
+        const userFound = await userRepository.findUserById(userId);
         if (!userFound) {
           return makeLeft(new InvalidRefreshTokenError('Usuário não encontrado'));
         }
@@ -100,17 +104,17 @@ export class RefreshTokenService {
             email: userFound.email,
             avatar: userFile?.url,
           },
-          { expiresIn: '15m' },
+          { expiresIn: env.JWT_EXPIRES_IN },
         );
 
         // Gerar novo refresh token
         const newRefreshToken = sign(
           {
             sub: userFound.id,
-            tokenId: data.sessionId,
+            tokenId: sessionId,
             iat: Math.floor(Date.now() / 1000),
           },
-          { expiresIn: '7d' },
+          { expiresIn: env.REFRESH_TOKEN_EXPIRES_IN },
         );
 
         const newRefreshTokenHash = Buffer.from(newRefreshToken)
@@ -120,13 +124,13 @@ export class RefreshTokenService {
         // Atualizar sessão com novo refresh token hash
         const refreshTokenExpireAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000); // 7 dias
         await sessionRepository.updateRefreshTokenHash(
-          data.sessionId,
+          sessionId,
           newRefreshTokenHash,
           refreshTokenExpireAt,
         );
 
         // Atualizar last_used_at
-        await sessionRepository.updateLastUsedAt(data.sessionId);
+        await sessionRepository.updateLastUsedAt(sessionId);
 
         return makeRight({
           accessToken: newAccessToken,

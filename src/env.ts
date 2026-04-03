@@ -29,8 +29,8 @@ const envSchema = z.object({
   DATABASE_URL_TEST: z.string().url().optional(),
 
   JWT_SECRET: z.string().min(32, 'JWT_SECRET deve ter pelo menos 32 caracteres (base32)'),
-  JWT_EXPIRES_IN: z.string().default('15m'),
-  REFRESH_TOKEN_EXPIRES_IN: z.string().default('7d'),
+  JWT_EXPIRES_IN: z.string().default('30s'),
+  REFRESH_TOKEN_EXPIRES_IN: z.string().default('2m'),
 
   SMTP_HOST: z.string().default('smtp.gmail.com'),
   SMTP_PORT: z.coerce.number().default(587),

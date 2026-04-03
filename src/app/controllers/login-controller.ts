@@ -80,6 +80,8 @@ export async function loginController(
       maxAge: 15 * 60, // 15 minutos em segundos
     });
 
+    console.log('Login -> Refresh Token:', refreshToken); // Log para debug, remova em produção
+
     // Armazenar refresh token no cookie (válido por 7 dias)
     reply.setCookie('refresh_token', refreshToken, {
       httpOnly: true,
